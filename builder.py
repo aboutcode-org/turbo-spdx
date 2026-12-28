@@ -111,8 +111,7 @@ def generate_data_model(schema_location: str, output_location: str) -> None:
         "--output",
         output_location,
     ]
-    result = subprocess.run(
-        command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
     # Print the stdout and stderr outputs
     print(result.stdout.decode())
@@ -211,8 +210,7 @@ def strip_leading_v(version: str) -> str:
     Returns:
         str: Version with any leading "v" or "V" character removed.
     """
-    striped_version = version[1:] if version.startswith(
-        ("v", "V")) else version
+    striped_version = version[1:] if version.startswith(("v", "V")) else version
     return striped_version
 
 
