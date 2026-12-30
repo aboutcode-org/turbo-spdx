@@ -12,13 +12,12 @@ import sys
 
 import requests
 
-SPDX_SCHEMA_URL = (
-    "https://raw.githubusercontent.com/spdx/spdx-spec/v{version}/schemas/spdx-schema.json"
-)
+SPDX_SCHEMA_URL = "https://raw.githubusercontent.com/spdx/spdx-spec/refs/heads/develop/schemas/spdx-schema-{version}.json"
+
 TEMP_SCHEMA_DIR = "./spdx_schema_{version}"
 
 MODEL_OUTPUT_LOCATION = "./src/turbo_spdx/spdx_{version}.py"
-MODEL_PYTHON_TARGET_VERSION = "3.8"
+MODEL_PYTHON_TARGET_VERSION = "3.11"
 MODEL_CLASS_NAME = "Document"
 
 
@@ -38,7 +37,9 @@ def download_schema(version: str) -> str:
         requests.exceptions.HTTPError: If the request to the
             SPDX_SCHEMA_URL returns a non-200 status code.
     """
-    schema_url = SPDX_SCHEMA_URL.format(version=version)
+    spdx_file_version = version.replace(".", "-")
+    schema_url = SPDX_SCHEMA_URL.format(version=spdx_file_version)
+    print(schema_url)
 
     snake_version = version.replace(".", "_")
     download_directory = TEMP_SCHEMA_DIR.format(version=snake_version)
@@ -91,18 +92,19 @@ def generate_data_model(schema_location: str, output_location: str) -> None:
     """
     command = [
         "datamodel-codegen",
-        "--field-include-all-keys",
         "--input-file-type",
         "jsonschema",
+        "--output-model-type",
+        "pydantic_v2.BaseModel",
         "--reuse-model",
+        "--collapse-root-models",
+        "--use-union-operator",
         "--use-schema-description",
         "--target-python-version",
         MODEL_PYTHON_TARGET_VERSION,
         "--use-double-quotes",
         "--use-subclass-enum",
         "--wrap-string-literal",
-        "--use-default-kwarg",
-        "--strip-default-none",
         "--disable-timestamp",
         "--class-name",
         MODEL_CLASS_NAME,

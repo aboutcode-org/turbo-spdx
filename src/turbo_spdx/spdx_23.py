@@ -8,18 +8,15 @@
 
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 from typing import Any
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from pydantic import BaseModel
-from pydantic import Extra
+from pydantic import ConfigDict
 from pydantic import Field
 
 
-class AnnotationType(str, Enum):
+class AnnotationType(StrEnum):
     """Type of the annotation."""
 
     OTHER = "OTHER"
@@ -29,9 +26,9 @@ class AnnotationType(str, Enum):
 class Annotation(BaseModel):
     """An Annotation is a comment on an SpdxItem by an agent."""
 
-    class Config:
-        extra = Extra.forbid
-
+    model_config = ConfigDict(
+        extra="forbid",
+    )
     annotationDate: str = Field(
         ...,
         description=(
@@ -59,10 +56,10 @@ class CreationInfo(BaseModel):
     compatibility for processing tools.
     """
 
-    class Config:
-        extra = Extra.forbid
-
-    comment: Optional[str]
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    comment: str | None = None
     created: str = Field(
         ...,
         description=(
@@ -71,7 +68,7 @@ class CreationInfo(BaseModel):
             " in ISO 8601 standard."
         ),
     )
-    creators: List[str] = Field(
+    creators: list[str] = Field(
         ...,
         description=(
             "Identify who (or what, in the case of a tool) created the SPDX document."
@@ -83,10 +80,10 @@ class CreationInfo(BaseModel):
             " this field. Person name or organization name may be designated as"
             " “anonymous” if appropriate."
         ),
-        min_items=1,
+        min_length=1,
     )
-    licenseListVersion: Optional[str] = Field(
-        default=None,
+    licenseListVersion: str | None = Field(
+        None,
         description=(
             "An optional field for creators of the SPDX file to provide the version of"
             " the SPDX License List used when the SPDX file was created."
@@ -94,7 +91,7 @@ class CreationInfo(BaseModel):
     )
 
 
-class Algorithm(str, Enum):
+class Algorithm(StrEnum):
     """
     Identifies the algorithm used to produce the subject Checksum.
 
@@ -130,9 +127,9 @@ class Checksum(BaseModel):
     cryptographic message digest algorithms to be represented.
     """
 
-    class Config:
-        extra = Extra.forbid
-
+    model_config = ConfigDict(
+        extra="forbid",
+    )
     algorithm: Algorithm = Field(
         ...,
         description=(
@@ -158,9 +155,9 @@ class ExternalDocumentRef(BaseModel):
     This allows for verification of the external references.
     """
 
-    class Config:
-        extra = Extra.forbid
-
+    model_config = ConfigDict(
+        extra="forbid",
+    )
     checksum: Checksum = Field(
         ...,
         description=(
@@ -186,31 +183,26 @@ class ExternalDocumentRef(BaseModel):
 class CrossRef(BaseModel):
     """Cross reference details for the a URL reference."""
 
-    class Config:
-        extra = Extra.forbid
-
-    isLive: Optional[bool] = Field(
-        default=None,
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    isLive: bool | None = Field(
+        None,
         description=("Indicate a URL is still a live accessible location on the public internet"),
     )
-    isValid: Optional[bool] = Field(
-        default=None, description="True if the URL is a valid well formed URL"
+    isValid: bool | None = Field(None, description="True if the URL is a valid well formed URL")
+    isWayBackLink: bool | None = Field(
+        None, description="True if the License SeeAlso URL points to a Wayback archive"
     )
-    isWayBackLink: Optional[bool] = Field(
-        default=None,
-        description="True if the License SeeAlso URL points to a Wayback archive",
-    )
-    match: Optional[str] = Field(
-        default=None,
+    match: str | None = Field(
+        None,
         description=(
             "Status of a License List SeeAlso URL reference if it refers to a website"
             " that matches the license text."
         ),
     )
-    order: Optional[int] = Field(
-        default=None, description="The ordinal order of this element within a list"
-    )
-    timestamp: Optional[str] = Field(default=None, description="Timestamp")
+    order: int | None = Field(None, description="The ordinal order of this element within a list")
+    timestamp: str | None = Field(None, description="Timestamp")
     url: str = Field(..., description="URL Reference")
 
 
@@ -223,12 +215,12 @@ class HasExtractedLicensingInfo(BaseModel):
     as a License rather than an ExtractedLicensingInfo.
     """
 
-    class Config:
-        extra = Extra.forbid
-
-    comment: Optional[str]
-    crossRefs: Optional[List[CrossRef]] = Field(
-        default=None, description="Cross Reference Detail for a license SeeAlso URL"
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    comment: str | None = None
+    crossRefs: list[CrossRef] | None = Field(
+        None, description="Cross Reference Detail for a license SeeAlso URL"
     )
     extractedText: str = Field(
         ...,
@@ -250,18 +242,18 @@ class HasExtractedLicensingInfo(BaseModel):
             " docRefIdString is an ID for an external document reference."
         ),
     )
-    name: Optional[str] = Field(default=None, description="Identify name of this SpdxElement.")
-    seeAlsos: Optional[List[str]]
+    name: str | None = Field(None, description="Identify name of this SpdxElement.")
+    seeAlsos: list[str] | None = None
 
 
 class Reviewed(BaseModel):
     """This class has been deprecated in favor of an Annotation with an
     Annotation type of review."""
 
-    class Config:
-        extra = Extra.forbid
-
-    comment: Optional[str]
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    comment: str | None = None
     reviewDate: str = Field(
         ...,
         description=(
@@ -269,8 +261,8 @@ class Reviewed(BaseModel):
             " be in UTC and have 'Z' as its timezone indicator."
         ),
     )
-    reviewer: Optional[str] = Field(
-        default=None,
+    reviewer: str | None = Field(
+        None,
         description=(
             "The name and, optionally, contact information of the person who performed"
             " the review. Values of this property must conform to the agent and tool"
@@ -294,7 +286,7 @@ class Checksum1(Checksum):
     """
 
 
-class ReferenceCategory(str, Enum):
+class ReferenceCategory(StrEnum):
     """Category for the external reference."""
 
     OTHER = "OTHER"
@@ -308,10 +300,10 @@ class ExternalRef(BaseModel):
     of additional information, metadata, enumerations, asset identifiers, or
     downloadable content believed to be relevant to the Package."""
 
-    class Config:
-        extra = Extra.forbid
-
-    comment: Optional[str]
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    comment: str | None = None
     referenceCategory: ReferenceCategory = Field(
         ..., description="Category for the external reference"
     )
@@ -343,11 +335,11 @@ class PackageVerificationCode(BaseModel):
     document is included in the SPDX item.
     """
 
-    class Config:
-        extra = Extra.forbid
-
-    packageVerificationCodeExcludedFiles: Optional[List[str]] = Field(
-        default=None,
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    packageVerificationCodeExcludedFiles: list[str] | None = Field(
+        None,
         description=(
             "A file that was excluded when calculating the package verification code."
             " This is usually a file containing SPDX data regarding the package. If a"
@@ -361,7 +353,7 @@ class PackageVerificationCode(BaseModel):
     )
 
 
-class PrimaryPackagePurpose(str, Enum):
+class PrimaryPackagePurpose(StrEnum):
     """
     This field provides information about the primary purpose of the identified
     package.
@@ -385,9 +377,9 @@ class PrimaryPackagePurpose(str, Enum):
 
 
 class Package(BaseModel):
-    class Config:
-        extra = Extra.forbid
-
+    model_config = ConfigDict(
+        extra="forbid",
+    )
     SPDXID: str = Field(
         ...,
         description=(
@@ -395,11 +387,11 @@ class Package(BaseModel):
             " by other elements."
         ),
     )
-    annotations: Optional[List[Annotation1]] = Field(
-        default=None, description="Provide additional information about an SpdxElement."
+    annotations: list[Annotation1] | None = Field(
+        None, description="Provide additional information about an SpdxElement."
     )
-    attributionTexts: Optional[List[str]] = Field(
-        default=None,
+    attributionTexts: list[str] | None = Field(
+        None,
         description=(
             "This field provides a place for the SPDX data creator to record"
             " acknowledgements that may be required to be communicated in some"
@@ -410,30 +402,30 @@ class Package(BaseModel):
             " from license texts, which may be necessary or desirable to reproduce."
         ),
     )
-    builtDate: Optional[str] = Field(
-        default=None,
+    builtDate: str | None = Field(
+        None,
         description=(
             "This field provides a place for recording the actual date the package was" " built."
         ),
     )
-    checksums: Optional[List[Checksum1]] = Field(
-        default=None,
+    checksums: list[Checksum1] | None = Field(
+        None,
         description=(
             "The checksum property provides a mechanism that can be used to verify that"
             " the contents of a File or Package have not changed."
         ),
     )
-    comment: Optional[str]
-    copyrightText: Optional[str] = Field(
-        default=None,
+    comment: str | None = None
+    copyrightText: str | None = Field(
+        None,
         description=(
             "The text of copyright declarations recited in the package, file or"
             " snippet.\n\nIf the copyrightText field is not present, it implies an"
             " equivalent meaning to NOASSERTION."
         ),
     )
-    description: Optional[str] = Field(
-        default=None, description="Provides a detailed description of the package."
+    description: str | None = Field(
+        None, description="Provides a detailed description of the package."
     )
     downloadLocation: str = Field(
         ...,
@@ -446,16 +438,16 @@ class Package(BaseModel):
             " download location, respectively."
         ),
     )
-    externalRefs: Optional[List[ExternalRef]] = Field(
-        default=None,
+    externalRefs: list[ExternalRef] | None = Field(
+        None,
         description=(
             "An External Reference allows a Package to reference an external source of"
             " additional information, metadata, enumerations, asset identifiers, or"
             " downloadable content believed to be relevant to the Package."
         ),
     )
-    filesAnalyzed: Optional[bool] = Field(
-        default=None,
+    filesAnalyzed: bool | None = Field(
+        None,
         description=(
             "Indicates whether the file content of this package has been available for"
             " or subjected to analysis when creating the SPDX document. If false"
@@ -464,20 +456,19 @@ class Package(BaseModel):
             " the package must not contain any files."
         ),
     )
-    hasFiles: Optional[List[str]] = Field(
-        default=None,
-        description="Indicates that a particular file belongs to a package.",
+    hasFiles: list[str] | None = Field(
+        None, description="Indicates that a particular file belongs to a package."
     )
-    homepage: Optional[str]
-    licenseComments: Optional[str] = Field(
-        default=None,
+    homepage: str | None = None
+    licenseComments: str | None = Field(
+        None,
         description=(
             "The licenseComments property allows the preparer of the SPDX document to"
             " describe why the licensing in spdx:licenseConcluded was chosen."
         ),
     )
-    licenseConcluded: Optional[str] = Field(
-        default=None,
+    licenseConcluded: str | None = Field(
+        None,
         description=(
             "License expression for licenseConcluded. See SPDX Annex D for the license"
             " expression syntax.  The licensing that the preparer of this SPDX document"
@@ -486,8 +477,8 @@ class Package(BaseModel):
             " it implies an equivalent meaning to NOASSERTION."
         ),
     )
-    licenseDeclared: Optional[str] = Field(
-        default=None,
+    licenseDeclared: str | None = Field(
+        None,
         description=(
             "License expression for licenseDeclared. See SPDX Annex D for the license"
             " expression syntax.  The licensing that the creators of the software in"
@@ -495,8 +486,8 @@ class Package(BaseModel):
             " software creator should be preferred, if they exist."
         ),
     )
-    licenseInfoFromFiles: Optional[List[str]] = Field(
-        default=None,
+    licenseInfoFromFiles: list[str] | None = Field(
+        None,
         description=(
             "The licensing information that was discovered directly within the package."
             " There will be an instance of this property for each distinct value of"
@@ -507,20 +498,20 @@ class Package(BaseModel):
         ),
     )
     name: str = Field(..., description="Identify name of this SpdxElement.")
-    originator: Optional[str] = Field(
-        default=None,
+    originator: str | None = Field(
+        None,
         description=(
             "The name and, optionally, contact information of the person or"
             " organization that originally created the package. Values of this property"
             " must conform to the agent and tool syntax."
         ),
     )
-    packageFileName: Optional[str] = Field(
-        default=None,
+    packageFileName: str | None = Field(
+        None,
         description=("The base name of the package file name. For example, zlib-1.2.5.tar.gz."),
     )
-    packageVerificationCode: Optional[PackageVerificationCode] = Field(
-        default=None,
+    packageVerificationCode: PackageVerificationCode | None = Field(
+        None,
         description=(
             "A manifest based verification code (the algorithm is defined in section"
             " 4.7 of the full specification) of the SPDX Item. This allows consumers of"
@@ -529,32 +520,30 @@ class Package(BaseModel):
             " algorithm works even if the SPDX document is included in the SPDX item."
         ),
     )
-    primaryPackagePurpose: Optional[PrimaryPackagePurpose] = Field(
-        default=None,
+    primaryPackagePurpose: PrimaryPackagePurpose | None = Field(
+        None,
         description=(
             "This field provides information about the primary purpose of the"
             " identified package. Package Purpose is intrinsic to how the package is"
             " being used rather than the content of the package."
         ),
     )
-    releaseDate: Optional[str] = Field(
-        default=None,
+    releaseDate: str | None = Field(
+        None,
         description=(
             "This field provides a place for recording the date the package was" " released."
         ),
     )
-    sourceInfo: Optional[str] = Field(
-        default=None,
+    sourceInfo: str | None = Field(
+        None,
         description=(
             "Allows the producer(s) of the SPDX document to describe how the package"
             " was acquired and/or changed from the original source."
         ),
     )
-    summary: Optional[str] = Field(
-        default=None, description="Provides a short description of the package."
-    )
-    supplier: Optional[str] = Field(
-        default=None,
+    summary: str | None = Field(None, description="Provides a short description of the package.")
+    supplier: str | None = Field(
+        None,
         description=(
             "The name and, optionally, contact information of the person or"
             " organization who was the immediate supplier of this package to the"
@@ -563,15 +552,15 @@ class Package(BaseModel):
             " agent and tool syntax."
         ),
     )
-    validUntilDate: Optional[str] = Field(
-        default=None,
+    validUntilDate: str | None = Field(
+        None,
         description=(
             "This field provides a place for recording the end of the support period"
             " for a package from the supplier."
         ),
     )
-    versionInfo: Optional[str] = Field(
-        default=None,
+    versionInfo: str | None = Field(
+        None,
         description=(
             "Provides an indication of the version of the package that is described by"
             " this SpdxDocument."
@@ -593,7 +582,7 @@ class Checksum2(Checksum):
     """
 
 
-class FileType(str, Enum):
+class FileType(StrEnum):
     """The type of the file."""
 
     OTHER = "OTHER"
@@ -610,9 +599,9 @@ class FileType(str, Enum):
 
 
 class File(BaseModel):
-    class Config:
-        extra = Extra.forbid
-
+    model_config = ConfigDict(
+        extra="forbid",
+    )
     SPDXID: str = Field(
         ...,
         description=(
@@ -620,11 +609,11 @@ class File(BaseModel):
             " by other elements."
         ),
     )
-    annotations: Optional[List[Annotation2]] = Field(
-        default=None, description="Provide additional information about an SpdxElement."
+    annotations: list[Annotation2] | None = Field(
+        None, description="Provide additional information about an SpdxElement."
     )
-    artifactOfs: Optional[List[Dict[str, Any]]] = Field(
-        default=None,
+    artifactOfs: list[dict[str, Any]] | None = Field(
+        None,
         description=(
             "Indicates the project in which the SpdxElement originated. Tools must"
             " preserve doap:homepage and doap:name properties and the URI (if one is"
@@ -633,8 +622,8 @@ class File(BaseModel):
             " may be dropped when translating to or from some SPDX formats."
         ),
     )
-    attributionTexts: Optional[List[str]] = Field(
-        default=None,
+    attributionTexts: list[str] | None = Field(
+        None,
         description=(
             "This field provides a place for the SPDX data creator to record"
             " acknowledgements that may be required to be communicated in some"
@@ -645,25 +634,25 @@ class File(BaseModel):
             " from license texts, which may be necessary or desirable to reproduce."
         ),
     )
-    checksums: List[Checksum2] = Field(
+    checksums: list[Checksum2] = Field(
         ...,
         description=(
             "The checksum property provides a mechanism that can be used to verify that"
             " the contents of a File or Package have not changed."
         ),
-        min_items=1,
+        min_length=1,
     )
-    comment: Optional[str]
-    copyrightText: Optional[str] = Field(
-        default=None,
+    comment: str | None = None
+    copyrightText: str | None = Field(
+        None,
         description=(
             "The text of copyright declarations recited in the package, file or"
             " snippet.\n\nIf the copyrightText field is not present, it implies an"
             " equivalent meaning to NOASSERTION."
         ),
     )
-    fileContributors: Optional[List[str]] = Field(
-        default=None,
+    fileContributors: list[str] | None = Field(
+        None,
         description=(
             "This field provides a place for the SPDX file creator to record file"
             " contributors. Contributors could include names of copyright holders"
@@ -671,8 +660,8 @@ class File(BaseModel):
             " file content."
         ),
     )
-    fileDependencies: Optional[List[str]] = Field(
-        default=None,
+    fileDependencies: list[str] | None = Field(
+        None,
         description=(
             "This field is deprecated since SPDX 2.0 in favor of using Section 7 which"
             " provides more granularity about relationships."
@@ -681,16 +670,16 @@ class File(BaseModel):
     fileName: str = Field(
         ..., description="The name of the file relative to the root of the package."
     )
-    fileTypes: Optional[List[FileType]] = Field(default=None, description="The type of the file.")
-    licenseComments: Optional[str] = Field(
-        default=None,
+    fileTypes: list[FileType] | None = Field(None, description="The type of the file.")
+    licenseComments: str | None = Field(
+        None,
         description=(
             "The licenseComments property allows the preparer of the SPDX document to"
             " describe why the licensing in spdx:licenseConcluded was chosen."
         ),
     )
-    licenseConcluded: Optional[str] = Field(
-        default=None,
+    licenseConcluded: str | None = Field(
+        None,
         description=(
             "License expression for licenseConcluded. See SPDX Annex D for the license"
             " expression syntax.  The licensing that the preparer of this SPDX document"
@@ -699,8 +688,8 @@ class File(BaseModel):
             " it implies an equivalent meaning to NOASSERTION."
         ),
     )
-    licenseInfoInFiles: Optional[List[str]] = Field(
-        default=None,
+    licenseInfoInFiles: list[str] | None = Field(
+        None,
         description=(
             "Licensing information that was discovered directly in the subject file."
             " This is also considered a declared license for the file.\n\nIf the"
@@ -708,8 +697,8 @@ class File(BaseModel):
             " equivalent meaning to NOASSERTION."
         ),
     )
-    noticeText: Optional[str] = Field(
-        default=None,
+    noticeText: str | None = Field(
+        None,
         description=(
             "This field provides a place for the SPDX file creator to record potential"
             " legal notices found in the file. This may or may not include copyright"
@@ -723,12 +712,12 @@ class Annotation3(Annotation):
 
 
 class EndPointer(BaseModel):
-    class Config:
-        extra = Extra.forbid
-
+    model_config = ConfigDict(
+        extra="forbid",
+    )
     reference: str = Field(..., description="SPDX ID for File")
-    offset: Optional[int] = Field(default=None, description="Byte offset in the file")
-    lineNumber: Optional[int] = Field(default=None, description="line number offset in the file")
+    offset: int | None = Field(None, description="Byte offset in the file")
+    lineNumber: int | None = Field(None, description="line number offset in the file")
 
 
 class StartPointer(EndPointer):
@@ -736,17 +725,17 @@ class StartPointer(EndPointer):
 
 
 class Range(BaseModel):
-    class Config:
-        extra = Extra.forbid
-
+    model_config = ConfigDict(
+        extra="forbid",
+    )
     endPointer: EndPointer
     startPointer: StartPointer
 
 
 class Snippet(BaseModel):
-    class Config:
-        extra = Extra.forbid
-
+    model_config = ConfigDict(
+        extra="forbid",
+    )
     SPDXID: str = Field(
         ...,
         description=(
@@ -754,11 +743,11 @@ class Snippet(BaseModel):
             " by other elements."
         ),
     )
-    annotations: Optional[List[Annotation3]] = Field(
-        default=None, description="Provide additional information about an SpdxElement."
+    annotations: list[Annotation3] | None = Field(
+        None, description="Provide additional information about an SpdxElement."
     )
-    attributionTexts: Optional[List[str]] = Field(
-        default=None,
+    attributionTexts: list[str] | None = Field(
+        None,
         description=(
             "This field provides a place for the SPDX data creator to record"
             " acknowledgements that may be required to be communicated in some"
@@ -769,24 +758,24 @@ class Snippet(BaseModel):
             " from license texts, which may be necessary or desirable to reproduce."
         ),
     )
-    comment: Optional[str]
-    copyrightText: Optional[str] = Field(
-        default=None,
+    comment: str | None = None
+    copyrightText: str | None = Field(
+        None,
         description=(
             "The text of copyright declarations recited in the package, file or"
             " snippet.\n\nIf the copyrightText field is not present, it implies an"
             " equivalent meaning to NOASSERTION."
         ),
     )
-    licenseComments: Optional[str] = Field(
-        default=None,
+    licenseComments: str | None = Field(
+        None,
         description=(
             "The licenseComments property allows the preparer of the SPDX document to"
             " describe why the licensing in spdx:licenseConcluded was chosen."
         ),
     )
-    licenseConcluded: Optional[str] = Field(
-        default=None,
+    licenseConcluded: str | None = Field(
+        None,
         description=(
             "License expression for licenseConcluded. See SPDX Annex D for the license"
             " expression syntax.  The licensing that the preparer of this SPDX document"
@@ -795,8 +784,8 @@ class Snippet(BaseModel):
             " it implies an equivalent meaning to NOASSERTION."
         ),
     )
-    licenseInfoInSnippets: Optional[List[str]] = Field(
-        default=None,
+    licenseInfoInSnippets: list[str] | None = Field(
+        None,
         description=(
             "Licensing information that was discovered directly in the subject snippet."
             " This is also considered a declared license for the snippet.\n\nIf the"
@@ -805,13 +794,13 @@ class Snippet(BaseModel):
         ),
     )
     name: str = Field(..., description="Identify name of this SpdxElement.")
-    ranges: List[Range] = Field(
+    ranges: list[Range] = Field(
         ...,
         description=(
             "This field defines the byte range in the original host file (in X.2) that"
             " the snippet information applies to"
         ),
-        min_items=1,
+        min_length=1,
     )
     snippetFromFile: str = Field(
         ...,
@@ -822,7 +811,7 @@ class Snippet(BaseModel):
     )
 
 
-class RelationshipType(str, Enum):
+class RelationshipType(StrEnum):
     """Describes the type of relationship between two SPDX elements."""
 
     VARIANT_OF = "VARIANT_OF"
@@ -873,11 +862,11 @@ class RelationshipType(str, Enum):
 
 
 class Relationship(BaseModel):
-    class Config:
-        extra = Extra.forbid
-
+    model_config = ConfigDict(
+        extra="forbid",
+    )
     spdxElementId: str = Field(..., description="Id to which the SPDX element is related")
-    comment: Optional[str]
+    comment: str | None = None
     relatedSpdxElement: str = Field(
         ..., description="SPDX ID for SpdxElement.  A related SpdxElement."
     )
@@ -887,9 +876,9 @@ class Relationship(BaseModel):
 
 
 class Document(BaseModel):
-    class Config:
-        extra = Extra.forbid
-
+    model_config = ConfigDict(
+        extra="forbid",
+    )
     SPDXID: str = Field(
         ...,
         description=(
@@ -897,10 +886,10 @@ class Document(BaseModel):
             " by other elements."
         ),
     )
-    annotations: Optional[List[Annotation]] = Field(
-        default=None, description="Provide additional information about an SpdxElement."
+    annotations: list[Annotation] | None = Field(
+        None, description="Provide additional information about an SpdxElement."
     )
-    comment: Optional[str]
+    comment: str | None = None
     creationInfo: CreationInfo = Field(
         ...,
         description=(
@@ -935,19 +924,19 @@ class Document(BaseModel):
             " law."
         ),
     )
-    externalDocumentRefs: Optional[List[ExternalDocumentRef]] = Field(
-        default=None,
+    externalDocumentRefs: list[ExternalDocumentRef] | None = Field(
+        None,
         description=("Identify any external SPDX documents referenced within this SPDX document."),
     )
-    hasExtractedLicensingInfos: Optional[List[HasExtractedLicensingInfo]] = Field(
-        default=None,
+    hasExtractedLicensingInfos: list[HasExtractedLicensingInfo] | None = Field(
+        None,
         description=(
             "Indicates that a particular ExtractedLicensingInfo was defined in the"
             " subject SpdxDocument."
         ),
     )
     name: str = Field(..., description="Identify name of this SpdxElement.")
-    revieweds: Optional[List[Reviewed]] = Field(default=None, description="Reviewed")
+    revieweds: list[Reviewed] | None = Field(None, description="Reviewed")
     spdxVersion: str = Field(
         ...,
         description=(
@@ -960,26 +949,24 @@ class Document(BaseModel):
             " incremented when backwards compatible changes are made."
         ),
     )
-    documentNamespace: Optional[str] = Field(
-        default=None,
+    documentNamespace: str | None = Field(
+        None,
         description=(
             "The URI provides an unambiguous mechanism for other SPDX documents to"
             " reference SPDX elements within this SPDX document."
         ),
     )
-    documentDescribes: Optional[List[str]] = Field(
-        default=None,
+    documentDescribes: list[str] | None = Field(
+        None,
         description="Packages, files and/or Snippets described by this SPDX document",
     )
-    packages: Optional[List[Package]] = Field(
-        default=None, description="Packages referenced in the SPDX document"
+    packages: list[Package] | None = Field(
+        None, description="Packages referenced in the SPDX document"
     )
-    files: Optional[List[File]] = Field(
-        default=None, description="Files referenced in the SPDX document"
+    files: list[File] | None = Field(None, description="Files referenced in the SPDX document")
+    snippets: list[Snippet] | None = Field(
+        None, description="Snippets referenced in the SPDX document"
     )
-    snippets: Optional[List[Snippet]] = Field(
-        default=None, description="Snippets referenced in the SPDX document"
-    )
-    relationships: Optional[List[Relationship]] = Field(
-        default=None, description="Relationships referenced in the SPDX document"
+    relationships: list[Relationship] | None = Field(
+        None, description="Relationships referenced in the SPDX document"
     )
