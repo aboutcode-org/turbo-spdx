@@ -12,9 +12,7 @@ import sys
 
 import requests
 
-SPDX_SCHEMA_URL = (
-    "https://raw.githubusercontent.com/spdx/spdx-spec/refs/heads/develop/schemas/spdx-schema-{version}.json"
-)
+SPDX_SCHEMA_URL = "https://raw.githubusercontent.com/spdx/spdx-spec/refs/heads/develop/schemas/spdx-schema-{version}.json"
 
 TEMP_SCHEMA_DIR = "./spdx_schema_{version}"
 
